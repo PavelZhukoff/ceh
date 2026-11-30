@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>O-LUCE Отчёт</title>
+<meta name="theme-color" content="#1d1a16">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/otchet-180.png">
+<link rel="icon" href="../icons/otchet-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Отчёт">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* VOICE: деловой, коротко, цифры крупно — руководитель смотрит на ходу
+   IDEA: утренняя сводка владельца: сколько денег, где, что горит
+   COLOUR: графит/белый, бронза O-LUCE для акцента; серии магазинов — валидированные слоты 1–4 */
+:root{color-scheme:light;--bg:#efece7;--scr:#fff;--card:#f8f6f2;--ink:#1d1a16;--mute:#6f675d;--line:#e6e0d7;--grid:#ece7df;--br:#a8782f;--brs:#f4ead9;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#1f7a4d;--goodb:#e4f3ea;--bad:#b3261e;--badb:#fbe7e5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d0c0b;--scr:#171513;--card:#201d1a;--ink:#f1ece4;--mute:#a69d91;--line:#2c2824;--grid:#26221e;--brs:#3a2c18;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good:#4cc38a;--goodb:#16291f;--bad:#ff8a80;--badb:#341a18}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;background:var(--scr);min-height:100svh;padding:0 0 40px}
+header{position:sticky;top:0;z-index:3;background:var(--scr);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;gap:8px}.logo{font-weight:800;letter-spacing:.4px}.logo b{color:var(--br)}.top .sm{margin-left:auto}
+.sm{font-size:12.5px;color:var(--mute)}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 13.5px inherit;font-family:inherit;cursor:pointer}
+.seg button.on{background:var(--scr);color:var(--ink);box-shadow:0 1px 3px #0002}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips button{flex:none;min-height:34px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13px inherit;font-family:inherit;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chips button.on{border-color:var(--br);background:var(--brs)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+main{padding:12px 16px}
+h2{font-size:15px;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}h2 .sm{font-weight:400;margin-left:auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.kpi .v{font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi.hero{grid-column:1/-1}.kpi.hero .v{font-size:30px}
+.d{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}.d.up{color:var(--good)}.d.dn{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.shop{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.shop:last-child{border-bottom:0}.shop .nm{display:flex;align-items:center;gap:7px;font-weight:700}
+.shop .sum{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.track{grid-column:1/-1;height:10px;background:var(--grid);border-radius:5px;overflow:hidden;margin:3px 0}
+.track b{display:block;height:100%;border-radius:0 4px 4px 0}
+.shop .meta{grid-column:1/-1;display:flex;justify-content:space-between}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.axis{font-size:10.5px;fill:var(--mute)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--scr);font-size:12.5px;padding:7px 9px;border-radius:9px;opacity:0;transition:opacity .12s;z-index:9;white-space:nowrap}
+.tip.on{opacity:1}
+.st{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;padding:5px 0;font-size:13.5px}
+.st .track{grid-column:auto;margin:0}.st .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.al{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.al:last-child{border-bottom:0}
+.ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--badb);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+.lnk{border:0;background:none;color:var(--br);font:600 13px inherit;font-family:inherit;cursor:pointer;padding:6px 0;min-height:36px}
+.note{margin:26px 16px 0;padding:10px 12px;border-radius:12px;background:var(--brs);font-size:12.5px;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:5px}
+</style></head><body>
+<div class="app">
+<header>
+ <div class="top"><span class="logo">O<b>•</b>LUCE <span class="sm" style="margin:0">Отчёт</span></span><span class="sm" id="upd"></span></div>
+ <div class="seg" id="per"></div>
+ <div class="chips" id="shops"></div>
+</header>
+<main id="m"></main>
+<p class="note"><b>Прототип.</b> Цифры тестовые. В рабочей версии данные каждую ночь (и по кнопке «Обновить») берутся из RetailCRM на сервере app.o-luce.ru, вход по PIN.</p>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+{
+const SHOPS=[{k:'ol',n:'O-LUCE',site:'o-luce.ru',c:'--s1',avg:95000},{k:'pl',n:'pro-luce.ru',site:'pro-luce.ru',c:'--s2',avg:42000},{k:'gl',n:'Genius-Light',site:'genius-light',c:'--s3',avg:18000},{k:'kf',n:'KÖNIG Filters',site:'konigfilters.ru',c:'--s4',avg:26000}];
+const ST=['Новый','Расчёт / КП','Согласование','Ожидает оплаты','В производстве','Готов к отгрузке','Отгружен','Выполнен','Отменён'];
+const MGR=['Ольга','Любовь','Андрей'];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const today=new Date();today.setHours(12,0,0,0);const DAY=864e5;
+const orders=[];let id=24400;
+for(let dd=735;dd>=0;dd--){const dt=new Date(today-dd*DAY);const wk=dt.getDay()%6===0?.4:1;
+ SHOPS.forEach((s,si)=>{const perDay=[.9,1.3,2.2,1.6][si]*wk;let n=Math.floor(perDay+rnd());
+  while(n--){const sum=Math.round(s.avg*(0.3+rnd()*1.7*(si===0&&rnd()<.15?4:1))/100)*100;
+   let st;const age=dd;if(rnd()<.07)st=8;else if(age>45)st=7;else if(age>20)st=[5,6,7,7,7][Math.floor(rnd()*5)];else if(age>6)st=[3,4,4,5,6,6,7][Math.floor(rnd()*7)];else st=Math.floor(rnd()*7);
+   const paid=st>=4&&st<=7?(st>=5||rnd()<.85):false;
+   orders.push({id:(id++)+'C',shop:s.k,date:dt,sum,st,paid,mgr:MGR[Math.floor(rnd()*3)],late:st<6&&st!==8&&age>14&&rnd()<.25})}})}
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const krub=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' млн':Math.round(n/1e3)+' тыс';
+const PER=[['Неделя',7,'неделю'],['Месяц',30,'месяц'],['Квартал',91,'квартал'],['Год',365,'год']];
+let per=1,sel=null;const $=s=>document.querySelector(s);
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function range(off){const d=PER[per][1];const to=new Date(today-off*d*DAY+DAY/2),fr=new Date(to-d*DAY);return[fr,to]}
+const inR=(o,[a,b])=>o.date>a&&o.date<=b;
+const pick=r=>orders.filter(o=>inR(o,r)&&(!sel||o.shop===sel));
+const agg=a=>{const pd=a.filter(o=>o.paid);const rev=pd.reduce((x,o)=>x+o.sum,0);return{rev,n:a.filter(o=>o.st!==8).length,avg:pd.length?rev/pd.length:0,pd:pd.length}};
+const delta=(a,b)=>{if(!b)return'';const p=(a-b)/b*100;return`<span class="d ${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(0)}%</span>`};
+function head(){
+ $('#per').innerHTML=PER.map((p,i)=>`<button class="${i===per?'on':''}" data-p="${i}">${p[0]}</button>`).join('');
+ $('#shops').innerHTML=`<button class="${!sel?'on':''}" data-s="">Все магазины</button>`+SHOPS.map(s=>`<button class="${sel===s.k?'on':''}" data-s="${s.k}"><i class="dot" style="background:var(${s.c})"></i>${s.n}</button>`).join('');
+ $('#upd').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+function render(){head();
+ const cur=pick(range(0)),prev=pick(range(1)),A=agg(cur),B=agg(prev);
+ const active=orders.filter(o=>(!sel||o.shop===sel)&&o.st<7&&o.st!==8);const work=active.reduce((x,o)=>x+o.sum,0);
+ const unpaid=active.filter(o=>o.st>=3&&!o.paid);
+ let h=`<div class="kpis">
+ <div class="kpi hero"><div class="sm">Оплачено за ${PER[per][2]}</div><div class="v">${rub(A.rev)}</div>${delta(A.rev,B.rev)} <span class="sm">к прошлому периоду: ${rub(B.rev)}</span></div>
+ <div class="kpi"><div class="sm">Заказов</div><div class="v">${A.n}</div>${delta(A.n,B.n)}</div>
+ <div class="kpi"><div class="sm">Средний чек</div><div class="v">${krub(A.avg)}</div>${delta(A.avg,B.avg)}</div>
+ <div class="kpi"><div class="sm">Деньги в работе</div><div class="v">${krub(work)}</div><span class="sm">${active.length} заказов</span></div>
+ <div class="kpi"><div class="sm">Ждут оплаты</div><div class="v">${krub(unpaid.reduce((x,o)=>x+o.sum,0))}</div><span class="sm">${unpaid.length} заказов</span></div></div>`;
+ if(!sel){const rows=SHOPS.map(s=>{const c=agg(cur.filter(o=>o.shop===s.k)),p=agg(prev.filter(o=>o.shop===s.k));return{s,c,p}});
+  const mx=Math.max(...rows.map(r=>r.c.rev),1);
+  h+=`<h2>По магазинам<span class="sm">оплачено</span></h2><div class="card">${rows.map(r=>`<div class="shop" data-s="${r.s.k}"><span class="nm"><i class="dot" style="background:var(${r.s.c})"></i>${r.s.n}</span><span class="sum">${rub(r.c.rev)}</span>
+  <div class="track"><b style="width:${r.c.rev/mx*100}%;background:var(${r.s.c})"></b></div>
+  <div class="meta"><span class="sm">${r.c.n} заказов · чек ${krub(r.c.avg)}</span>${delta(r.c.rev,r.p.rev)}</div></div>`).join('')}</div>`}
+ h+=`<h2>Динамика оплат<span class="sm" id="dyn"></span></h2><div class="card"><div id="ch"></div></div>`;
+ const cnt=ST.map((_,i)=>cur.filter(o=>o.st===i).length),mc=Math.max(...cnt,1);
+ h+=`<h2>Заказы по статусам<span class="sm">за период</span></h2><div class="card">${ST.map((s,i)=>`<div class="st"><span>${s}</span><div class="track"><b style="width:${cnt[i]/mc*100}%;background:${i===8?'var(--mute)':'var(--br)'}"></b></div><span class="n">${cnt[i]}</span></div>`).join('')}</div>`;
+ const late=active.filter(o=>o.late).sort((a,b)=>b.sum-a.sum).slice(0,5);
+ h+=`<h2>Требуют внимания<span class="sm">${late.length+unpaid.length?'':'всё в порядке'}</span></h2><div class="card">
+ ${late.map(o=>`<div class="al"><span class="ic" aria-hidden="true">!</span><span><b>${o.id}</b> · ${SHOPS.find(s=>s.k===o.shop).n} · ${rub(o.sum)}<br><span class="sm">«${ST[o.st]}» больше 14 дней · ${o.mgr}</span></span></div>`).join('')}
+ <div class="al"><span class="ic" aria-hidden="true">₽</span><span><b>${unpaid.length} заказов ждут оплаты</b> на ${rub(unpaid.reduce((x,o)=>x+o.sum,0))}<br><span class="sm">по ним нужен звонок менеджера</span></span></div></div>`;
+ const mg=MGR.map(m=>{const a=agg(cur.filter(o=>o.mgr===m));return[m,a]}).sort((a,b)=>b[1].rev-a[1].rev);
+ h+=`<h2>Менеджеры<span class="sm">оплачено</span></h2><div class="card"><table><tr><th>Менеджер</th><th>Заказов</th><th>Оплачено</th></tr>${mg.map(([m,a])=>`<tr><td>${m}</td><td>${a.n}</td><td>${rub(a.rev)}</td></tr>`).join('')}</table></div>`;
+ $('#m').innerHTML=h;chart(cur);
+}
+function chart(cur){
+ const d=PER[per][1],nb=per===0?7:per===1?10:per===2?13:12,step=d/nb;const[fr]=range(0);
+ const series=sel?SHOPS.filter(s=>s.k===sel):SHOPS;
+ const B=Array.from({length:nb},(_,i)=>{const a=new Date(+fr+i*step*DAY),b=new Date(+fr+(i+1)*step*DAY);const r={a,b,v:{}};series.forEach(s=>r.v[s.k]=cur.filter(o=>o.paid&&o.shop===s.k&&o.date>a&&o.date<=b).reduce((x,o)=>x+o.sum,0));r.t=Object.values(r.v).reduce((x,y)=>x+y,0);return r});
+ const mx=Math.max(...B.map(b=>b.t),1),W=480,Hh=180,pl=34,pb=22,cw=(W-pl)/nb,bw=Math.max(cw*.62,4);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v));return Math.ceil(v/p)*p};const top=nice(mx);
+ const fmt=dt=>per===3?dt.toLocaleDateString('ru-RU',{month:'short'}):dt.toLocaleDateString('ru-RU',{day:'numeric',month:'numeric'});
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Оплаты по ${per===0?'дням':'интервалам'}">`;
+ [0,.5,1].forEach(f=>{const y=(Hh-pb)-(Hh-pb-8)*f;s+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="axis" x="${pl-4}" y="${y+3}" text-anchor="end">${f?krub(top*f).replace(' тыс','к').replace(' млн','м'):'0'}</text>`});
+ B.forEach((b,i)=>{let y=Hh-pb;const x=pl+i*cw+(cw-bw)/2;
+  series.forEach((sr,j)=>{const h=(Hh-pb-8)*b.v[sr.k]/top;if(h<=0)return;const last=j===series.length-1||series.slice(j+1).every(z=>!b.v[z.k]);
+   const gap=series.length>1&&!last?2:0;const hh=Math.max(h-gap,0.5);
+   s+=last?`<path d="M${x},${y} v${-hh+4} a4,4 0 0 1 4,-4 h${bw-8} a4,4 0 0 1 4,4 v${hh-4} z" fill="var(${sr.c})"/>`:`<rect x="${x}" y="${y-hh}" width="${bw}" height="${hh}" fill="var(${sr.c})"/>`;y-=h});
+  if(i%Math.ceil(nb/6)===0)s+=`<text class="axis" x="${x+bw/2}" y="${Hh-6}" text-anchor="middle">${fmt(b.a)}</text>`;
+  s+=`<rect x="${pl+i*cw}" y="0" width="${cw}" height="${Hh-pb}" fill="transparent" data-i="${i}" class="hit"/>`});
+ s+='</svg>';
+ if(series.length>1)s+=`<div class="legend">${series.map(x=>`<span><i class="dot" style="background:var(${x.c})"></i>${x.n}</span>`).join('')}</div>`;
+ $('#ch').innerHTML=s;$('#dyn').textContent=per===0?'по дням':per===3?'по месяцам':'по интервалам';
+ const tip=$('#tip');
+ $('#ch').querySelectorAll('.hit').forEach(r=>{const show=e=>{const b=B[+r.dataset.i];tip.innerHTML=`<b>${fmt(b.a)}–${fmt(new Date(b.b-DAY))}</b><br>${series.map(x=>`${x.n}: ${rub(b.v[x.k])}`).join('<br>')}${series.length>1?`<br><b>Всего: ${rub(b.t)}</b>`:''}`;
+   const p=e.touches?e.touches[0]:e;tip.style.left=Math.min(p.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(p.clientY-tip.offsetHeight-12)+'px';tip.classList.add('on')};
+  r.addEventListener('pointermove',show);r.addEventListener('pointerdown',show);r.addEventListener('pointerleave',()=>tip.classList.remove('on'))});
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-s]');if(!t)return;
+ if(t.dataset.p!==undefined)per=+t.dataset.p;else sel=t.dataset.s||null;render();if(t.classList.contains('shop'))scrollTo(0,0)});
+document.addEventListener('scroll',()=>$('#tip').classList.remove('on'),{passive:true});
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
