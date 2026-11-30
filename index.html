@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O-LUCE Цех — прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий инструмент цеха — спокойно, крупно, руками в перчатках
+   IDEA: заводской сопроводительный лист заказа, который едет вместе с изделием
+   PICTURE: само приложение в корпусе телефона — экран и есть картинка
+   COLOUR and TYPE: белый/графит, бронза O-LUCE как акцент, статусы зелёный/красный; Manrope
+   LAYOUT: телефон по центру на десктопе, на весь экран на телефоне; нижние вкладки по ролям */
+:root{color-scheme:light dark;--bg:light-dark(#efece7,#0d0c0b);--scr:light-dark(#ffffff,#171513);--ink:light-dark(#1d1a16,#f1ece4);--mute:light-dark(#6f675d,#a69d91);--line:light-dark(#e6e0d7,#2c2824);--card:light-dark(#f8f6f2,#201d1a);--br:#a8782f;--brs:light-dark(#f4ead9,#3a2c18);--ok:light-dark(#1f7a4d,#4cc38a);--okb:light-dark(#e4f3ea,#16291f);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe7e5,#341a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:flex;justify-content:center;padding:clamp(0px,3vw,32px)}
+.phone{width:100%;max-width:420px;min-height:100svh;background:var(--scr);display:flex;flex-direction:column;position:relative}
+@media(min-width:600px){.phone{min-height:820px;max-height:860px;border-radius:34px;box-shadow:0 0 0 10px light-dark(#26221d,#000),0 30px 60px -20px #0006;overflow:hidden}}
+.note{max-width:420px;margin:0 auto;padding:10px 16px 28px;font-size:13px;color:var(--mute);text-align:center}
+header{padding:16px 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--br)}
+header .who{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+main{flex:1;overflow-y:auto;padding:14px 16px 90px}
+h1{font-size:22px;line-height:1.15;margin:4px 0 12px}h2{font-size:17px;margin:18px 0 8px}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--scr);border-top:1px solid var(--line)}
+.tabs button{flex:1;padding:10px 4px 14px;border:0;background:none;color:var(--mute);font:600 12px Manrope,sans-serif;min-height:56px}
+.tabs button.on{color:var(--br)}
+.tabs button span{display:block;font-size:18px;line-height:1;margin-bottom:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card.tap{cursor:pointer}.card.tap:active{transform:scale(.99)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.id{font-weight:800}.sm{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--brs);color:var(--br);white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.bad{background:var(--badb);color:var(--bad)}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--br);color:#fff;font:700 16px Manrope,sans-serif;margin:8px 0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.steps{display:flex;gap:4px;margin:10px 0 4px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--br)}
+ul.ops{margin:6px 0;padding-left:20px}ul.ops li{margin-bottom:4px}
+label.chk{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:48px}
+label.chk input{width:22px;height:22px;accent-color:var(--br)}
+textarea,input[type=text]{width:100%;font:16px Manrope,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--scr);color:var(--ink)}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.photos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.file{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px dashed var(--br);border-radius:14px;color:var(--br);font-weight:700;cursor:pointer;margin:8px 0}
+.file input{display:none}
+.back{border:0;background:none;color:var(--br);font:700 15px Manrope,sans-serif;padding:6px 0;min-height:44px;cursor:pointer}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.bar b{display:block;height:100%;background:var(--br)}
+.sum{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.roles button{min-height:96px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Manrope,sans-serif;text-align:left;padding:14px;cursor:pointer}
+.roles button small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:4px}
+.pin{display:flex;justify-content:center;gap:14px;margin:18px 0}.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--br)}.pin i.f{background:var(--br)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pad button{min-height:60px;border-radius:16px;border:0;background:var(--card);color:var(--ink);font:700 22px Manrope,sans-serif;cursor:pointer}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:12px}.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--mute);font:700 14px Manrope,sans-serif;cursor:pointer}.seg button.on{background:var(--scr);color:var(--ink);box-shadow:0 1px 3px #0002}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;margin-bottom:6px}.srch input{width:100%;min-height:48px;font:16px Manrope,sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--scr);color:var(--ink)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chips button{min-height:36px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13px Manrope,sans-serif;padding:0 12px;cursor:pointer}.chips button.on{background:var(--br);border-color:var(--br);color:#fff}@media(max-width:380px){.srch{grid-template-columns:1fr}}
+.lbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.lbl{background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;padding:10px;font-size:12px;line-height:1.35}
+.lbl .bh{font-weight:800;letter-spacing:2px;font-size:14px;text-align:center;border-bottom:1.5px solid #111;padding-bottom:6px;margin-bottom:6px}
+.lbl .no{text-align:center;font-size:15px;font-weight:700;margin-bottom:4px}.lbl .pl{margin-top:6px;text-align:center;font-weight:800;font-size:14px;border-top:1px solid #111;padding-top:5px}
+.step{display:flex;align-items:center;gap:12px;margin:8px 0}.step button{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 22px Manrope;cursor:pointer}.step b{font-size:26px;min-width:40px;text-align:center}
+.warn{background:var(--badb);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.doc{background:#fff;color:#111;border-radius:8px;padding:16px;font-size:13px;line-height:1.5;max-height:60vh;overflow:auto}.doc h3{margin:0 0 8px;font-size:16px}.doc hr{border:0;border-top:1.5px solid #111;margin:10px 0}
+.feed{font-size:13px;border-left:2px solid var(--br);padding-left:10px;margin:6px 0}
+.toast{position:absolute;left:16px;right:16px;bottom:72px;background:var(--ink);color:var(--scr);padding:12px 14px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.fab{position:absolute;right:14px;top:62px;border:0;border-radius:99px;background:var(--brs);color:var(--br);font:700 12px Manrope,sans-serif;padding:8px 12px;cursor:pointer;min-height:36px}
+.sheet{position:absolute;inset:0;background:#0007;display:none;align-items:flex-end}.sheet.on{display:flex}
+.sheet>div{background:var(--scr);width:100%;border-radius:20px 20px 0 0;padding:18px 16px 24px}
+</style></head><body>
+<div class="wrap"><div class="phone" id="app">
+<header><div class="logo">O<b>•</b>LUCE <span class="sm">Цех</span></div><div class="who" id="who"></div></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<button class="fab" id="fab" hidden>Мои заметки</button>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="dsh"><div><div class="doc" id="docb"></div><button class="btn" data-act="dprint">Печать</button><button class="btn ghost" data-act="dclose">Закрыть</button></div></div>
+<div class="sheet" id="sheet"><div>
+<h2 style="margin-top:0">Заметки к прототипу</h2>
+<p class="sm">Пишите, чего не хватает или что неудобно. Потом нажмите «Скопировать» и вставьте в чат с Claude.</p>
+<textarea id="notes" rows="7" placeholder="Например: сборщику нужна кнопка «Не хватает деталей»"></textarea>
+<button class="btn" id="copy">Скопировать заметки</button><button class="btn ghost" id="close">Закрыть</button>
+</div></div>
+</div></div>
+<p class="note">Прототип для оценки. Все заказы, клиенты и суммы — тестовые, в RetailCRM ничего не отправляется.</p>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const now=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const PST=['Комплектующие получены','Сборка','Контрольная сборка (ОТК)','Упаковка','Готов к отгрузке'];
+const orders=[
+ {id:'24105C',pl:0,br:'O-LUCE',tk:'Свой курьер',city:'Санкт-Петербург',addr:'Каменноостровский пр., 40',rc:'Дизайн-бюро «Линия»',date:'2026-11-18',t:'Каскадная люстра Ice Gold, 40 подвесов, Ø700',c:'Дизайн-бюро «Линия»',sum:486000,st:0,due:'03.12',proj:1,ops:['Разметка накладки Ø700 по шаблону','40 подвесов, длины по карте развески (лист 2)','2 драйвера 48 В — вынос в щит клиента','Проверка под нагрузкой 2 ч'],photos:[],chk:{}},
+ {id:'24112C',pl:0,br:'O-LUCE',tk:'Свой курьер',city:'пос. Репино',addr:'Приморское ш., 412',rc:'Смирнов А. В.',date:'2026-11-20',t:'Прутковая люстра «Ярусная» 800×2100',c:'Частный клиент, Репино',sum:312000,st:1,due:'28.11',proj:1,ops:['5 ярусов, прутки S-12 и П-08','Покраска узлов RAL 1036','Сборка ярусов по схеме v5'],photos:[],chk:{}},
+ {id:'24118C',pl:0,br:'O-LUCE',tk:'ИНТЕГРАЛ',city:'Москва',addr:'',rc:'Салон «Свет и дом»',date:'2026-11-24',t:'Композиция Autumn leaves 6',c:'Салон «Свет и дом»',sum:58400,st:1,due:'27.11',proj:0,ops:['Стандартная сборка, удлинить подвес до 1,5 м'],photos:[],chk:{}},
+ {id:'24122C',pl:0,br:'O-LUCE',tk:'СДЭК',city:'Москва',addr:'ул. Тверская, 18',rc:'Орлова М. С.',date:'2026-11-25',t:'Люстра Cosmic 1200×600, ячейка 10×10',c:'Дизайнер М. Орлова',sum:198000,st:0,due:'10.12',proj:1,ops:['Сборка решётки по схеме ячеек','Покраска RAL 9005 мат'],photos:[],chk:{}},
+ {id:'24124C',pl:0,br:'O-LUCE',tk:'СДЭК',city:'Казань',addr:'ул. Баумана, 7',rc:'Иванова Е.',date:'2026-11-25',t:'Mizu 72, бронза',c:'Розница, сайт',sum:41900,st:4,due:'26.11',proj:0,ops:['Проверка комплекта, упаковка'],photos:[],chk:{}},
+ {id:'24127C',pl:0,br:'KÖNIG',tk:'ИНТЕГРАЛ',city:'г. Москва',addr:'ул. Складочная, 1, стр. 6',rc:'ООО Альфалис',date:'2026-11-26',t:'Фильтры KONIG D245, 1000 шт × 8',c:'ООО Альфалис',sum:39660,st:3,due:'26.11',proj:0,ops:['Комплектация 8 коробок','Проверка маркировки партии'],photos:[],chk:{}},
+ {id:'24126C',pl:0,br:'O-LUCE',tk:'Свой курьер',city:'Санкт-Петербург',addr:'наб. р. Мойки, 22',rc:'Ресторан «Мойка 22»',date:'2026-11-26',t:'Люстра «НЛО» Ø1000',c:'Ресторан «Мойка 22»',sum:265000,st:0,due:'12.12',proj:1,ops:['Прутки по марке, обод Ø1000','Электрика 24 В'],photos:[],chk:{}}
+];
+const QC=['Все подвесы на месте, длины по карте','Электрика: все источники светятся','Нет царапин и сколов на декоре','Крепёж затянут, комплект монтажа в коробке'];
+const dels=[
+ {id:'24090C',g:0,gr:1,date:'2026-11-21',t:'Gudvin, 3 места',a:'СПб, Крестовский пр., 12, кв. 45',who:'Анна · +7 9** ***-12-34',pl:3,tm:'12:00–14:00',tk:0,st:0,photos:[]},
+ {id:'24097C',g:0,gr:0,date:'2026-11-22',t:'Autumn leaves 4, 2 места',a:'ТК СДЭК, Кантемировская, 37 → Москва',who:'Получатель: ООО «Интерьер Плюс»',pl:2,tm:'до 17:00',tk:1,st:0,photos:[],track:''}
+];
+const DST=['Ждёт отгрузки','Забрал','В пути','Вручено'];
+const deals=[
+ {id:'24120C',date:'2026-11-24',c:'Ресторан «Мойка 22»',st:'ТЗ / замер',sum:0,next:'сегодня',late:0},
+ {id:'24121C',date:'2026-11-25',c:'Дом, Сестрорецк',st:'Расчёт',sum:0,next:'сегодня',late:0},
+ {id:'22901C',date:'2026-06-15',c:'Отель, Петроградская',st:'КП отправлено',sum:770000,next:'вчера',late:1},
+ {id:'23244C',date:'2026-08-20',c:'Дизайнер М. Орлова',st:'Согласование правок',sum:336900,next:'02.12',late:0},
+ {id:'22459C',date:'2026-03-31',c:'ЖК «Golden City», холл',st:'Ожидается оплата',sum:560000,next:'сегодня',late:0},
+ {id:'23310C',date:'2026-10-02',c:'Коттедж, Комарово',st:'Ожидание объекта',sum:640000,next:'15.03.2027',late:0}
+];
+const CST=['ТЗ / замер','Расчёт','КП отправлено','Согласование правок','Ожидается оплата','Ожидание объекта'];
+const tasks=[
+ {t:'Позвонить: уточнить высоту потолка',o:'24120C',d:'сегодня',done:0},
+ {t:'Отправить расчёт и визуализацию',o:'24121C',d:'сегодня',done:0},
+ {t:'Напомнить о КП (срок прошёл)',o:'22901C',d:'вчера',done:0,late:1},
+ {t:'Напомнить об оплате, 2-й день',o:'22459C',d:'сегодня',done:0},
+ {t:'Вопрос из цеха: длина подвеса?',o:'24112C',d:'сегодня',done:0,cex:1}
+];
+const feed=[];
+let role=null,pin='',tab=0,open=null,seg=0;
+const S={q:'',dt:'',st:''};let listFn=null;
+const fd=d=>d?d.split('-').reverse().join('.'):'';
+const flt=(a,f)=>a.filter(x=>{const q=S.q.trim().toLowerCase();return(!q||f(x).toLowerCase().includes(q))&&(!S.dt||x.date===S.dt)&&(!S.st||x._st===S.st)});
+const sbar=(chips)=>`<div class="srch"><input type="search" id="q" placeholder="№ заказа, люстра, клиент" value="${esc(S.q)}" aria-label="Поиск"><input type="date" id="dt" value="${S.dt}" aria-label="Дата заказа"></div>${chips?`<div class="chips">${['',...chips].map(c=>`<button class="${S.st===c?'on':''}" data-chip="${esc(c)}">${c||'Все'}</button>`).join('')}</div>`:'<div style="height:6px"></div>'}<div id="lst"></div>`;
+const labels=o=>{const n=Math.max(o.pl,1);return`<div class="lbls">${Array.from({length:n},(_,i)=>`<div class="lbl"><div class="bh">${o.br==='KÖNIG'?'KÖNIG':'O • LUCE'}</div><div class="no">Заказ ${o.id}</div>ТК: <b>${esc(o.tk)}</b><br>Город: <b>${esc(o.city)}</b><br>Пол-ль: <b>${esc(o.rc)}</b><div class="pl">Место ${i+1} из ${n}</div></div>`).join('')}</div>`};
+const docTK=o=>`<h3>Заказ ${o.id}</h3><hr><b>ОТПРАВИТЕЛЬ</b><br>ИП Жуков П. С.<br>Название ТК: <b>${esc(o.tk)}</b> · Количество мест: <b>${o.pl||'—'}</b><hr><b>ПОЛУЧАТЕЛЬ</b><br>${esc(o.rc)}<hr><b>Адрес доставки:</b> ${o.addr?esc(o.city+', '+o.addr):'<span style="color:#b3261e">не указан</span>'}<hr>Итого сумма по заказу: <b>${rub(o.sum)}</b>`;
+const docASM=o=>`<h3>Лист сборщика · заказ ${o.id}</h3><div>${esc(o.t)}</div><div>Клиент: ${esc(o.c)} · срок ${o.due}</div><hr><b>Операции</b><ol>${o.ops.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><hr>Сборщик: ${ROLES.asm.p} · Подпись ________`;
+const showDoc=h=>{$('#docb').innerHTML=h;$('#dsh').classList.add('on')};
+const fill=()=>{const l=document.getElementById('lst');if(l&&listFn)l.innerHTML=listFn()||'<p class="sm">Ничего не найдено. Измените запрос или сбросьте дату.</p>'};
+const ROLES={asm:{n:'Сборщик',p:'Иван',tabs:['Мои заказы','Вопрос']},cur:{n:'Курьер',p:'Сергей',tabs:['Доставки']},mgr:{n:'Менеджер',p:'Ольга',tabs:['Задачи']},boss:{n:'Руководитель',p:'Павел',tabs:['Сводка','Заказы','Лента CRM']}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const log=m=>{feed.unshift(now()+' · '+m);toast('В RetailCRM: '+m)};
+const photoInput=(key)=>`<label class="file">📷 Сделать / добавить фото<input type="file" accept="image/*" multiple data-ph="${key}"></label>`;
+const thumbs=a=>a.length?`<div class="photos">${a.map(u=>`<img src="${u}" alt="фото">`).join('')}</div>`:'';
+
+function start(){
+ $('#who').textContent='';$('#tabs').innerHTML='';$('#fab').hidden=true;
+ $('#main').innerHTML=`<h1>Вход в приложение</h1><p class="sm">Выберите роль, чтобы посмотреть её экраны.</p>
+ <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button data-role="${k}">${r.n}<small>${r.p} · тест</small></button>`).join('')}</div>`;
+}
+function pinScreen(){
+ $('#main').innerHTML=`<button class="back" data-go="start">‹ Назад</button><h1>${ROLES[role].p}, введите PIN</h1><p class="sm">Тестовый PIN — любые 4 цифры.</p>
+ <div class="pin">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}</div>
+ <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(d=>d===''?'<span></span>':`<button data-d="${d}">${d}</button>`).join('')}</div>`;
+}
+function shell(){
+ const r=ROLES[role];$('#who').innerHTML=`${esc(r.p)}<br>${esc(r.n)} · <a href="#" data-go="start" style="color:var(--br)">выйти</a>`;
+ $('#fab').hidden=false;
+ const ic={'Мои заказы':'▦','Вопрос':'?','Доставки':'➜','Задачи':'✓','Сводка':'▤','Заказы':'⌕','Лента CRM':'≡'};
+ $('#tabs').innerHTML=r.tabs.map((t,i)=>`<button class="${i===tab?'on':''}" data-tab="${i}"><span>${ic[t]||'•'}</span>${t}</button>`).join('');
+ render();
+}
+function render(){
+ const m=$('#main');
+ if(role==='asm'){
+  if(tab===1){m.innerHTML=`<h1>Вопрос по заказу</h1><p class="sm">Уйдёт задачей ответственному менеджеру в RetailCRM.</p>
+   <select id="qo" style="width:100%;min-height:48px;font:16px Manrope;border-radius:12px;padding:0 10px;margin-bottom:8px;background:var(--scr);color:var(--ink);border:1.5px solid var(--line)">${orders.map(o=>`<option>${o.id} · ${esc(o.t)}</option>`).join('')}</select>
+   <textarea id="qt" rows="4" placeholder="Например: какой длины подвес над лестницей?"></textarea>${photoInput('q')}<button class="btn" data-act="ask">Отправить менеджеру</button>`;return}
+  if(open){const o=orders.find(x=>x.id===open);const qcOk=QC.every((_,i)=>o.chk[i])&&o.photos.length>0;
+   m.innerHTML=`<button class="back" data-go="list">‹ Мои заказы</button>
+   <div class="row"><span class="id">${o.id}</span><span class="pill">${PST[o.st]}</span></div><h1>${esc(o.t)}</h1>
+   <div class="sm">${esc(o.c)} · срок готовности <b>${o.due}</b>${o.proj?' · проект':''}</div>
+   <div class="steps">${PST.map((_,i)=>`<i class="${i<=o.st?'on':''}"></i>`).join('')}</div>
+   <h2>Операции по сборке</h2><ul class="ops">${o.ops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" data-act="asmsheet">📄 Лист сборщика</button><button class="btn ghost" style="flex:1" data-act="docs">📐 Чертежи</button></div>
+   ${o.st===2?`<h2>Чек-лист ОТК</h2>${QC.map((q,i)=>`<label class="chk"><input type="checkbox" data-qc="${i}" ${o.chk[i]?'checked':''}>${q}</label>`).join('')}<p class="sm">Обязательно фото изделия под светом.</p>`:''}
+   <h2>Фото и комментарий</h2>${thumbs(o.photos)}${photoInput('o')}
+   <textarea id="cm" rows="2" placeholder="Комментарий к заказу"></textarea><button class="btn ghost" data-act="cmt">Отправить комментарий</button>
+   ${o.st===3?`<h2>Упаковка и маркировка</h2><div class="sm">ТК: <b>${esc(o.tk)}</b> · ${esc(o.city)} · получатель ${esc(o.rc)}</div>
+   ${o.addr?`<div class="sm">Адрес: ${esc(o.addr)}</div>`:`<div class="warn">В заказе нет адреса доставки. Отгрузить нельзя — сообщите менеджеру.</div>${o.asked?'<p class="sm">✓ Вопрос отправлен менеджеру. Как только адрес появится в CRM, кнопка станет активной.</p>':'<button class="btn ghost" data-act="noaddr">Сообщить менеджеру: нет адреса</button>'}`}
+   <div class="sm" style="margin-top:10px">Сколько мест (коробок)?</div><div class="step"><button data-act="pm">−</button><b>${o.pl}</b><button data-act="pp">+</button></div>
+   ${o.pl?`${labels(o)}<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" data-act="plbl">🏷 Маркировка × ${o.pl}</button><button class="btn ghost" style="flex:1" data-act="ptk">📋 Лист для ТК</button></div>`:''}
+   <button class="btn" data-act="packed" ${!o.pl||!o.addr?'disabled':''}>Упаковано → готов к отгрузке</button>${!o.pl||!o.addr?'<p class="sm">Нужны число мест и адрес доставки.</p>':''}`:''}
+   ${o.st<3?`<button class="btn" data-act="next" ${o.st===2&&!qcOk?'disabled':''}>${['Начал сборку','Сборка готова → на ОТК','ОТК пройден → упаковка'][o.st]}</button>`:''}${o.st===4?'<p class="pill ok">Готово к отгрузке · мест: '+(o.pl||1)+'</p>':''}
+   ${o.st===2&&!qcOk?'<p class="sm">Кнопка станет активной, когда отмечены все пункты и есть фото.</p>':''}`;return}
+  orders.forEach(o=>o._st=PST[o.st]);
+  listFn=()=>flt(orders,o=>o.id+' '+o.t+' '+o.c).map(o=>`<div class="card tap" data-open="${o.id}"><div class="row"><span class="id">${o.id}</span><span class="pill ${o.st===4?'ok':''}">${PST[o.st]}</span></div><div>${esc(o.t)}</div><div class="sm">заказ от ${fd(o.date)} · срок ${o.due}${o.due==='27.11'?' · <b style="color:var(--bad)">завтра</b>':''}</div><div class="steps">${PST.map((_,i)=>`<i class="${i<=o.st?'on':''}"></i>`).join('')}</div></div>`).join('');
+  m.innerHTML=`<h1>Мои заказы в цеху</h1>${sbar(PST)}`;fill();
+ }
+ if(role==='cur'){
+  if(open){const d=dels.find(x=>x.id===open);
+   m.innerHTML=`<button class="back" data-go="list">‹ Доставки</button><div class="row"><span class="id">${d.id}</span><span class="pill ${d.st===3?'ok':''}">${DST[d.st]}</span></div>
+   <h1>${esc(d.a)}</h1><div class="card"><div>${esc(d.who)}</div><div class="sm">Мест: <b>${d.pl}</b> · время ${d.tm}</div></div>
+   <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://yandex.ru/maps/?text=${encodeURIComponent(d.a)}">🗺 Открыть в навигаторе</a>
+   ${d.tk?`<h2>Накладная ТК</h2><input type="text" id="trk" placeholder="Трек-номер" value="${esc(d.track)}">`:''}
+   ${d.gr?`<label class="chk"><input type="checkbox" data-gt="1" ${d.g?'checked':''}>Гарантийный талон вложен</label>`:''}
+   <h2>${d.tk?'Фото накладной':'Фото вручения'}</h2>${thumbs(d.photos)}${photoInput('d')}
+   ${d.st<3?`<button class="btn" data-act="dnext" ${d.st===2&&(!d.photos.length||(d.gr&&!d.g))?'disabled':''}>${d.tk?['Забрал со склада','Везу в ТК','Сдал в ТК'][d.st]:['Забрал со склада','В пути','Вручено клиенту'][d.st]}</button>`:'<p class="pill ok">Закрыто в CRM</p>'}
+   ${d.st===2&&(!d.photos.length||(d.gr&&!d.g))?'<p class="sm">Чтобы закрыть доставку, нужно фото'+(d.gr?' и отметка о гарантийном талоне':'')+'.</p>':''}
+   ${d.st<3?'<button class="btn ghost" data-act="fail">Не доставлено…</button>':''}`;return}
+  dels.forEach(d=>d._st=DST[d.st]);
+  listFn=()=>flt(dels,d=>d.id+' '+d.t+' '+d.a+' '+d.who).map(d=>`<div class="card tap" data-open="${d.id}"><div class="row"><span class="id">${d.id}</span><span class="pill ${d.st===3?'ok':''}">${DST[d.st]}</span></div><div>${esc(d.a)}</div><div class="sm">${esc(d.t)} · ${d.tm} · мест ${d.pl}${d.tk?' · ТК':''}</div></div>`).join('');
+  m.innerHTML=`<h1>Доставки на сегодня</h1>${sbar(0)}`;fill();
+ }
+ if(role==='mgr'){
+  tasks.forEach(t=>{const d=deals.find(x=>x.id===t.o)||orders.find(x=>x.id===t.o);t.date=d?d.date:'';t._st=''});
+  m.innerHTML=`<h1>Мои задачи</h1><div class="seg">${['Сегодня','Без плана','Неделя'].map((s,i)=>`<button class="${i===seg?'on':''}" data-seg="${i}">${s}</button>`).join('')}</div>
+  ${seg===1?`<div class="card"><div class="row"><span class="id">23401C</span><span class="pill bad">нет даты контакта</span></div><div>Квартира, Морская наб. — КП отправлено 12 дней назад</div><button class="btn ghost" data-act="plan">Назначить следующий контакт</button></div>`:''}
+  ${seg===2?`<div class="card"><b>Неделя: 18 задач</b><div class="sm">Пн 5 · Вт 4 · Ср 3 · Чт 4 · Пт 2</div></div><div class="card"><div class="row"><span class="id">23310C</span><span class="pill">Ожидание объекта</span></div><div>Коттедж, Комарово · вернуться <b>15.03.2027</b></div><div class="sm">Задача придёт за 7 дней до даты</div></div>`:''}
+  ${seg===0?sbar(0):''}`;
+  listFn=()=>flt(tasks.filter(t=>!t.done),t=>t.o+' '+t.t).map(t=>`<div class="card"><div class="row"><span class="id">${t.o}</span><span class="pill ${t.late?'bad':''}">${t.cex?'из цеха':t.d}</span></div><div>${esc(t.t)}</div>
+   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-done="${tasks.indexOf(t)}">Готово</button><button class="btn ghost" style="flex:1" data-move="${tasks.indexOf(t)}">Перенести</button></div></div>`).join('');
+  if(seg===0)fill();
+ }
+ if(role==='boss'){
+  if(tab===1){
+   const all=[...deals.map(d=>({id:d.id,date:d.date,t:d.c,sum:d.sum,_st:d.st,k:'Продажи'})),...orders.map(o=>({id:o.id,date:o.date,t:o.t+' · '+o.c,sum:o.sum,_st:PST[o.st],k:'Цех'})),...dels.map(d=>({id:d.id,date:d.date,t:d.t+' · '+d.a,sum:0,_st:DST[d.st],k:'Доставка'}))];
+   listFn=()=>flt(all,x=>x.id+' '+x.t).map(x=>`<div class="card"><div class="row"><span class="id">${x.id}</span><span class="pill">${esc(x._st)}</span></div><div>${esc(x.t)}</div><div class="row sm"><span>${x.k} · от ${fd(x.date)}</span><span class="sum">${x.sum?rub(x.sum):''}</span></div></div>`).join('');
+   m.innerHTML=`<h1>Все заказы</h1>${sbar(0)}`;fill();return}
+  if(tab===2){m.innerHTML=`<h1>Что ушло в RetailCRM</h1><p class="sm">Действия сотрудников из приложения за сегодня.</p>${feed.length?feed.map(f=>`<div class="feed">${esc(f)}</div>`).join(''):'<p class="sm">Пока пусто. Зайдите сборщиком или курьером и нажмите пару кнопок — события появятся здесь.</p>'}`;return}
+  const com=CST.map(s=>{const a=deals.filter(d=>d.st===s);return{s,n:a.length,sum:a.reduce((x,d)=>x+d.sum,0),late:a.some(d=>d.late)}});
+  const pro=PST.map((s,i)=>{const a=orders.filter(o=>o.st===i);return{s,n:a.length,sum:a.reduce((x,o)=>x+o.sum,0)}});
+  const del={s:'В доставке',n:dels.filter(d=>d.st>0&&d.st<3).length,sum:0};
+  const tot=com.reduce((x,c)=>x+c.sum,0)+pro.reduce((x,c)=>x+c.sum,0);const mx=Math.max(...com.map(c=>c.sum),...pro.map(c=>c.sum),1);
+  const rows=a=>a.map(c=>`<div style="margin:10px 0"><div class="row"><span>${c.s} ${c.late?'<span class="pill bad">просрочено</span>':''}</span><span class="sum">${c.n} · ${c.sum?rub(c.sum):'—'}</span></div><div class="bar"><b style="width:${c.sum/mx*100}%"></b></div></div>`).join('');
+  m.innerHTML=`<div class="sm">Денег в работе</div><div class="big">${rub(tot)}</div>
+  <div class="card" style="margin-top:12px;border-color:var(--bad);background:var(--badb)"><b>Требуют внимания: 2</b><div class="sm">22901C — КП без ответа, контакт был вчера · 24118C — готовность завтра</div></div>
+  <h2>Коммерческая воронка</h2>${rows(com)}<h2>Производство и доставка</h2>${rows(pro)}${rows([del])}`;
+ }
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a,[data-open]');if(!t)return;
+ if(t.dataset.role){role=t.dataset.role;pin='';S.q='';S.dt='';S.st='';seg=0;pinScreen();return}
+ if(t.dataset.d!==undefined){pin=t.dataset.d==='⌫'?pin.slice(0,-1):pin+t.dataset.d;if(pin.length===4){tab=0;open=null;shell()}else pinScreen();return}
+ if(t.dataset.go==='start'){e.preventDefault();role=null;start();return}
+ if(t.dataset.go==='list'){open=null;render();return}
+ if(t.dataset.tab){tab=+t.dataset.tab;open=null;S.q='';S.dt='';S.st='';shell();return}
+ if(t.dataset.open){open=t.dataset.open;render();$('#main').scrollTop=0;return}
+ if(t.dataset.chip!==undefined){S.st=t.dataset.chip;render();return}
+ if(t.dataset.seg){seg=+t.dataset.seg;render();return}
+ if(t.dataset.done){tasks[+t.dataset.done].done=1;log('задача выполнена · '+tasks[+t.dataset.done].o);render();return}
+ if(t.dataset.move){const k=tasks[+t.dataset.move];k.d='завтра';k.done=1;log('задача перенесена на завтра · '+k.o);render();return}
+ const a=t.dataset.act;if(!a)return;
+ if(a==='docs')toast('Здесь откроется PDF карты сборки из папки проекта');
+ if(a==='plan')toast('Выбор даты следующего контакта → задача в CRM');
+ if(a==='ask'){const q=$('#qt').value.trim();if(!q){toast('Напишите вопрос');return}const o=$('#qo').value.split(' · ')[0];tasks.push({t:'Вопрос из цеха: '+q,o,d:'сегодня',done:0,cex:1});log('вопрос менеджеру по '+o);$('#qt').value=''}
+ if(a==='cmt'){const o=orders.find(x=>x.id===open),c=$('#cm').value.trim();if(!c)return;log('комментарий к '+o.id+': «'+c+'»');$('#cm').value=''}
+ if(a==='next'){const o=orders.find(x=>x.id===open);o.st++;log(o.id+' → '+PST[o.st]+' ('+ROLES.asm.p+')'+(o.st===3?' · дата готовности = сегодня':''));render()}
+ const oo=()=>orders.find(x=>x.id===open);
+ if(a==='pp'){oo().pl++;render()}
+ if(a==='pm'){const o=oo();o.pl=Math.max(0,o.pl-1);render()}
+ if(a==='plbl')toast('Печать маркировки: '+oo().pl+' этикеток «Место i из N»');
+ if(a==='ptk')showDoc(docTK(oo()));
+ if(a==='asmsheet')showDoc(docASM(oo()));
+ if(a==='dclose')$('#dsh').classList.remove('on');
+ if(a==='dprint')toast('Отправлено на печать');
+ if(a==='noaddr'){const o=oo();tasks.push({t:'Цех: нет адреса доставки для отгрузки',o:o.id,d:'сегодня',done:0,cex:1});log('вопрос менеджеру: нет адреса · '+o.id);o.asked=1;render()}
+ if(a==='packed'){const o=oo();o.st=4;log(o.id+' → готов к отгрузке · мест: '+o.pl+' → в лист ТК и маркировку');render()}
+ if(a==='dnext'){const d=dels.find(x=>x.id===open);if(d.tk&&d.st===2){d.track=$('#trk').value.trim();if(!d.track){toast('Впишите трек-номер');return}}d.st++;log(d.id+' → '+DST[d.st]+(d.st===1?' · дата отгрузки = сегодня':'')+(d.st===3?' · доставка закрыта'+(d.gr?', талон вложен':''):''));render()}
+ if(a==='fail')toast('Выбор причины: нет на месте · отказ · повреждение → задача менеджеру');
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;fill()}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='dt'){S.dt=e.target.value;fill();return}
+ if(e.target.dataset.gt){dels.find(x=>x.id===open).g=e.target.checked?1:0;render();return}
+ const q=e.target.dataset.qc;if(q!==undefined){orders.find(x=>x.id===open).chk[q]=e.target.checked;render();return}
+ const ph=e.target.dataset.ph;if(!ph)return;
+ const urls=[...e.target.files].map(f=>URL.createObjectURL(f));
+ if(ph==='o'){const o=orders.find(x=>x.id===open);o.photos.push(...urls);log(urls.length+' фото → папка проекта '+o.id)}
+ if(ph==='d'){const d=dels.find(x=>x.id===open);d.photos.push(...urls);log(urls.length+' фото к доставке '+d.id)}
+ if(ph==='q')toast('Фото приложено к вопросу');
+ render();
+});
+$('#fab').onclick=()=>$('#sheet').classList.add('on');
+$('#close').onclick=()=>$('#sheet').classList.remove('on');
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#notes').value);toast('Скопировано — вставьте в чат')}catch(_){$('#notes').select();toast('Выделите текст и скопируйте вручную')}};
+try{$('#notes').value=localStorage.getItem('oluce-notes')||''}catch(_){}
+$('#notes').addEventListener('input',()=>{try{localStorage.setItem('oluce-notes',$('#notes').value)}catch(_){}});
+start();
+}
+</script>
+</body></html>
